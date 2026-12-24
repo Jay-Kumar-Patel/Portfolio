@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import Row from '../../components/Row.astro';
+import { getResearch } from '../../entries';
+import { formatDate } from '../../site';
+const entries = await getResearch();
+---
+<Base title="Research Paper Notes" description="Papers, with a short summary of why each one matters.">
+  <section class="page">
+    <h1>Research Paper Notes</h1>
+    <div class="list">
+      {entries.map(({ id, data }) => (
+        <Row title={data.title} summary={data.summary} url={`/research/${id}`}><p slot="body" class="meta">{formatDate(data.date)}</p>{data.pdf && <a href={data.pdf}>PDF</a>}{data.code && <a href={data.code}>Code</a>}</Row>
+      ))}
+      {entries.length === 0 && <p>Coming soon.</p>}
+    </div>
+  </section>
+</Base>

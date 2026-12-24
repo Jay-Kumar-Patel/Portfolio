@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import Row from '../../components/Row.astro';
+import { getProjects } from '../../entries';
+const entries = await getProjects();
+---
+<Base title="Projects" description="Things I’ve built, and how they work.">
+  <section class="page">
+    <h1>Projects</h1>
+    <div class="list">
+      {entries.map(({ id, data }) => (
+        <Row title={data.title} summary={data.summary} url={`/projects/${id}`}>{data.tools.length > 0 && <p slot="body" class="meta">{data.tools.join(', ')}</p>}{data.code && <a href={data.code}>Code</a>}{data.demo && <a href={data.demo}>Demo</a>}</Row>
+      ))}
+      {entries.length === 0 && <p>Coming soon.</p>}
+    </div>
+  </section>
+</Base>

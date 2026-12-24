@@ -1,0 +1,19 @@
+---
+import { render } from 'astro:content';
+import Entry from '../../layouts/Entry.astro';
+import { getBlogs } from '../../entries';
+import { formatDate } from '../../site';
+
+export async function getStaticPaths() {
+  return (await getBlogs()).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+---
+<Entry title={data.title} summary={data.summary} back={['blogs', '/blogs']}>
+  <Fragment slot="meta">
+    <span>{formatDate(data.date)}</span>
+  </Fragment>
+  <Content />
+</Entry>

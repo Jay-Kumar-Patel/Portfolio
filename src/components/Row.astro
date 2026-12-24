@@ -1,0 +1,26 @@
+---
+interface Props { label?: string; title: string; summary?: string; url?: string }
+const { label, title, summary, url } = Astro.props;
+---
+<article class:list={{ plain: !label }}>
+  {label && <div class="meta">{label}</div>}
+  <div>
+    <h3>{url ? <a href={url}>{title}</a> : title}</h3>
+    {summary && <p class="summary">{summary}</p>}
+    <slot name="body" />
+  </div>
+  {Astro.slots.has('default') && <div class="links"><slot /></div>}
+</article>
+<style>
+  article { display: grid; grid-template-columns: 270px minmax(0, 1fr) auto; column-gap: 28px; row-gap: 6px; text-wrap: pretty; padding: 24px 0; border-bottom: 1px solid var(--line); }
+  article:not(:has(> .links)) { grid-template-columns: 270px minmax(0, 1fr); }
+  article.plain { grid-template-columns: minmax(0, 1fr) auto; }
+  article:last-child { border-bottom: 0; }
+  h3 a { color: inherit; text-decoration: none; }
+  h3 a:hover { color: var(--accent); }
+  .summary { max-width: none; margin: 8px 0 0; color: var(--soft); }
+  article > .meta { padding-top: 3px; }
+  article :global(p.meta) { margin: 12px 0 0; max-width: none; } /* small line under the description */
+  .links { align-self: start; margin-top: -6px; }
+  @media (max-width: 760px) { article, article.plain, article:not(:has(> .links)) { grid-template-columns: minmax(0, 1fr); } .links { margin: 0; } }
+</style>

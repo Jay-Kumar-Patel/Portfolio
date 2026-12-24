@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import Row from '../../components/Row.astro';
+import { getBlogs } from '../../entries';
+import { formatDate } from '../../site';
+const entries = await getBlogs();
+---
+<Base title="Blogs" description="Notes and lessons from what I’m building.">
+  <section class="page">
+    <h1>Blogs</h1>
+    <div class="list">
+      {entries.map(({ id, data }) => (
+        <Row title={data.title} summary={data.summary} url={`/blogs/${id}`}><p slot="body" class="meta">{formatDate(data.date)}</p></Row>
+      ))}
+      {entries.length === 0 && <p>Coming soon.</p>}
+    </div>
+  </section>
+</Base>

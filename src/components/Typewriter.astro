@@ -1,0 +1,41 @@
+---
+// Types each phrase, holds it, erases it, then moves to the next. Stops on the last one.
+interface Props { phrases: string[] }
+const { phrases } = Astro.props;
+---
+<p class="typewriter" data-phrases={JSON.stringify(phrases)}>
+  <span class="full">{phrases.join(' ')}</span>
+  <span class="typed" aria-hidden="true"></span>
+</p>
+<script>
+  const TYPE = 85; // ms per letter
+  const HOLD = 2000; // ms a finished phrase stays
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  async function run(el: HTMLElement) {
+    const phrases: string[] = JSON.parse(el.dataset.phrases!);
+    const typed = el.querySelector<HTMLElement>('.typed')!;
+    el.classList.add('on');
+    for (const [i, phrase] of phrases.entries()) {
+      for (let n = 1; n <= phrase.length; n++) { typed.textContent = phrase.slice(0, n); await wait(TYPE); }
+      el.classList.add('hold');
+      if (i === phrases.length - 1) return;
+      await wait(HOLD);
+      el.classList.remove('hold');
+      for (let n = phrase.length - 1; n >= 0; n--) { typed.textContent = phrase.slice(0, n); await wait(TYPE); }
+    }
+  }
+  // Visitors who ask their device for less motion see all the phrases, without animation.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    document.querySelectorAll<HTMLElement>('.typewriter').forEach(run);
+</script>
+<style>
+  .typewriter { position: relative; font: 400 var(--h2)/1.4 var(--serif); min-height: 1.4em; color: var(--soft); margin-bottom: 28px; }
+  .typewriter:global(.on) { height: 1.4em; }
+  /* Hidden from view while animating, but still read by screen readers and search engines. */
+  .typewriter:global(.on) .full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* The cursor: steady while typing, blinking while a phrase is held. */
+  .typewriter:global(.on) .typed::after { content: ''; display: inline-block; width: 7px; height: 0.85em; margin-left: 5px; vertical-align: -0.08em; background: var(--accent); }
+  .typewriter:global(.hold) .typed::after { animation: blink 1s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>

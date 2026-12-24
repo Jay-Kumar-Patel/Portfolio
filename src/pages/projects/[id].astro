@@ -1,0 +1,25 @@
+---
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Entry from '../../layouts/Entry.astro';
+import { getProjects } from '../../entries';
+
+export async function getStaticPaths() {
+  return (await getProjects()).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+---
+<Entry title={data.title} summary={data.summary} back={['projects', '/projects']}>
+  <Fragment slot="meta">
+    {data.image && <Image class="logo" src={data.image} alt={`${data.title} logo`} width={520} />}
+    {data.tools.length > 0 && <span>{data.tools.join(', ')}</span>}
+    {data.code && <a href={data.code}>Code</a>}
+    {data.demo && <a href={data.demo}>Demo</a>}
+  </Fragment>
+  <Content />
+</Entry>
+<style>
+  .logo { background: #fff; padding: 16px; width: 260px; height: 160px; object-fit: contain; margin-bottom: 12px; }
+</style>

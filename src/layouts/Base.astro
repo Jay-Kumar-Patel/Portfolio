@@ -1,0 +1,57 @@
+---
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/figtree';
+import '@fontsource/ibm-plex-mono/400.css';
+import '../styles/global.css';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { site } from '../site';
+
+interface Props { title?: string; description?: string }
+const { title, description = site.intro } = Astro.props;
+// the last tab uses a shorter name on phones, so the menu fits on one line
+const tabs = [['About', '/'], ['Projects', '/projects'], ['Blogs', '/blogs'], ['Research', '/research', ' Paper Notes']];
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline>
+      // Runs before the page is drawn, so light-mode visitors don't see a dark flash.
+      try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | ${site.name}` : site.name}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap">
+      <div>
+        <a class="name" href="/">{site.name}</a>
+        <nav aria-label="Main">
+          {tabs.map(([label, url, more]) => (
+            <a href={url} aria-current={(url === '/' ? path === '/' : path.startsWith(url)) ? 'page' : undefined}>{label}{more && <span class="more">{more}</span>}</a>
+          ))}
+          <ThemeToggle />
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap"><slot /></main>
+    <footer class="wrap"><p>© 2027 <span>|</span> {site.name}</p></footer>
+  </body>
+</html>
+<style>
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 16px; top: 8px; background: var(--bg); padding: 8px; }
+  header > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; column-gap: 32px; padding-top: 20px; border-bottom: 1px solid var(--line); }
+  .name { font: 500 var(--h3)/44px var(--serif); color: var(--ink); text-decoration: none; }
+  nav { display: flex; gap: clamp(16px, 2vw, 26px); }
+  nav a { color: var(--soft); text-decoration: none; line-height: 42px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  nav a[aria-current] { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+  @media (max-width: 760px) { .more { display: none; } }
+  footer { margin-top: 80px; }
+  footer span { margin-inline: 12px; }
+  footer p { text-align: center; padding-block: 20px; margin: 0; max-width: none; }
+</style>

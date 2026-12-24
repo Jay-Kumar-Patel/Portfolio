@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Typewriter from '../components/Typewriter.astro';
+import Row from '../components/Row.astro';
+import { links } from '../site';
+import { experience, education, certifications } from '../background';
+---
+<Base description="About Jay Patel: experience, education and certifications.">
+  <section class="intro page">
+    <div>
+      <h1>About me</h1>
+      <Typewriter phrases={['Value over features.', 'Endlessly curious.', 'Tech-obsessed.']} />
+      <p>My journey into software engineering began not in a classroom, but with a real-world problem: finding a way to notify vehicle owners when their car was parked in the wrong spot and at risk of being towed. I built an Android app that could capture and recognize license plates with a phone camera, teaching myself how to combine image-to-text tools with mobile development. That showed me how exciting it is to take an idea from scratch and make it work in the real world.</p>
+      <p>During my Master’s at Dalhousie University, I worked on projects ranging from serverless data platforms and full-stack web applications to cloud architecture for scalable systems. I enjoy working on the backend and in the cloud, but what really excites me is turning an idea into something people can actually use.</p>
+      <p>Outside of work, I explore automation and cloud workflows, and trade ideas with friends on how to build better systems.</p>
+      <div class="links">{links.map(([label, url]) => <a href={url}>{label}</a>)}</div>
+    </div>
+    <Photo />
+  </section>
+  <section id="experience">
+    <div class="head"><h2>Experience</h2></div>
+    {experience.map((job) => (
+      <Row label={job.dates} title={job.title} summary={job.role} url={job.url}>
+        <ul slot="body" role="list">{job.points.map((point) => <li>{point}</li>)}</ul>
+      </Row>
+    ))}
+  </section>
+  <section id="education">
+    <div class="head"><h2>Education</h2></div>
+    {education.map((e) => (
+      <Row label={e.dates} title={e.title} summary={e.field} url={e.url}><p slot="body" class="meta">{e.courses.join(', ')}</p></Row>
+    ))}
+  </section>
+  <section id="certifications">
+    <div class="head"><h2>Certifications</h2></div>
+    {certifications.map((c) => <Row label={c.dates} title={c.title} summary={c.issuer} url={c.url} />)}
+  </section>
+</Base>
+<style>
+  ul { margin: 10px 0 0; padding: 0; list-style: none; max-width: none; color: var(--soft); }
+  /* the dot starts exactly under the company name and job title */
+  li { position: relative; padding-left: 18px; }
+  li::before { content: ''; position: absolute; left: 1px; top: calc(0.825em - 2.5px); width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  li + li { margin-top: 6px; }
+  .intro p { max-width: none; text-wrap: pretty; } /* About text fills the space up to the photo */
+</style>

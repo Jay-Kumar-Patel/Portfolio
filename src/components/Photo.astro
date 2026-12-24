@@ -1,0 +1,10 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/profile.jpg'; // replace this file to change your photo
+import { site } from '../site';
+---
+<Image class="photo" src={photo} alt={site.name} widths={[360, 540, 880]} sizes="(max-width: 760px) 180px, 21vw" loading="eager" />
+<style>
+  .photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; background: var(--blank); }
+  @media (max-width: 760px) { .photo { width: 180px; grid-row: 1; } }
+</style>

@@ -1,0 +1,23 @@
+---
+import { render } from 'astro:content';
+import Entry from '../../layouts/Entry.astro';
+import { getResearch } from '../../entries';
+import { formatDate } from '../../site';
+
+export async function getStaticPaths() {
+  return (await getResearch()).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+---
+<Entry title={data.title} summary={data.summary} back={['research paper notes', '/research']}>
+  <Fragment slot="meta">
+    <span>{formatDate(data.date)}</span>
+    <span>{data.authors.join(', ')}</span>
+    {data.venue && <span>{data.venue}</span>}
+    {data.pdf && <a href={data.pdf}>PDF</a>}
+    {data.code && <a href={data.code}>Code</a>}
+  </Fragment>
+  <Content />
+</Entry>
